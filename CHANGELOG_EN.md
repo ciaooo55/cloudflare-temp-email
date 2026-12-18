@@ -8,6 +8,8 @@
 
 ## v1.13.0(main)
 
+- feat: |auth| A valid admin password now also passes the site-password check: when `x-admin-auth` is valid, the `x-custom-auth` check is skipped, so admin APIs can be called with a single header (for vault/script single-header mail reads)
+
 - feat: |Statistics| Optionally connect a read-only Cloudflare Analytics token from the admin page to see actual account D1 usage separately from protection budgets
 
 - fix: |Cleanup budget| Conservatively include candidate probes, deletion subqueries and primary-key lookups in read reservations

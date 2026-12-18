@@ -107,8 +107,9 @@ test('native limiter allows successful and rejected authentication and is option
         assert.equal((await request('/admin/notify/telegram_bots', undefined, headers)).status, 200);
         assert.equal((await request('/admin/notify/telegram_bots', undefined,
             { ...headers, 'x-admin-auth': 'wrong' })).status, 401);
+        // A valid admin password also passes the site-password check.
         assert.equal((await request('/admin/notify/telegram_bots', undefined,
-            { ...headers, 'x-custom-auth': 'wrong' })).status, 401);
+            { ...headers, 'x-custom-auth': 'wrong' })).status, 200);
         assert.equal((await request('/open_api/admin_login', { password: await hashPassword('admin-password') })).status, 200);
         assert.equal((await request('/open_api/site_login', { password: await hashPassword('site-password') })).status, 200);
         assert.equal((await request('/open_api/admin_login', { password: 'wrong' })).status, 401);
@@ -164,7 +165,8 @@ test('Telegram admin mail access enforces the same site password and IP policy a
     const headers = { 'x-admin-auth': 'admin-password', 'x-custom-auth': 'site-password' };
     for (const [path, body] of [['/admin/mails/1', undefined], ['/telegram/get_mail', { mailId: 1 }]]) {
         assert.equal((await request(path, body, headers)).status, 403);
-        assert.equal((await request(path, body, { 'x-admin-auth': 'admin-password' })).status, 401);
+        // Admin alone passes the site check, then the IP whitelist still applies.
+        assert.equal((await request(path, body, { 'x-admin-auth': 'admin-password' })).status, 403);
         const allowed = await request(path, body, { ...headers, 'cf-connecting-ip': '203.0.113.2' });
         assert.equal(allowed.status, 200);
         assert.equal((await allowed.json()).raw, 'Subject: test');

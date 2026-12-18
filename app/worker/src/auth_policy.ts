@@ -16,7 +16,9 @@ export async function limitAuthentication(c: Context<HonoCustomType>, scope: 'ad
 
 export function requireSitePassword(c: Context<HonoCustomType>) {
     const passwords = getPasswords(c);
-    if (!passwords.length || matchesSecret(c.req.header('x-custom-auth'), passwords)) return null;
+    // A valid admin password also passes: admin is the higher privilege,
+    // so admin APIs can be called with the single x-admin-auth header.
+    if (!passwords.length || checkIsAdmin(c) || matchesSecret(c.req.header('x-custom-auth'), passwords)) return null;
     return c.json({ code: 'AUTH_SITE_PASSWORD_INVALID',
         message: i18n.getMessagesByContext(c).CustomAuthPasswordMsg }, 401);
 }
